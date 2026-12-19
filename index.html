@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101827">
+<meta name="description" content="SuaraKita - pembuat suara AI bahasa Indonesia">
+<link rel="manifest" href="/manifest.json">
+<title>SuaraKita — AI Voice Studio</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1220;--panel:#142137;--line:#2b3b55;--muted:#9aaac0;--txt:#f5f7fb;--purple:#8878ff;--mint:#42d9b5}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 80% -10%,#34306b 0,transparent 42%),var(--bg);font-family:system-ui,-apple-system,Segoe UI,sans-serif;color:var(--txt);padding:18px 13px 36px;min-height:100vh}
+main{max-width:720px;margin:auto}.head{display:flex;align-items:center;gap:12px;margin:8px 2px 22px}.logo{height:48px;width:48px;display:grid;place-items:center;border-radius:16px;background:linear-gradient(140deg,#9a7cff,#4b9fff);font-size:25px}.kicker{font-size:11px;letter-spacing:1.6px;color:var(--mint);font-weight:800}.head h1{font-size:23px;margin:1px 0}.intro{font-size:14px;color:var(--muted);line-height:1.55;margin:0 3px 18px}
+.panel{border:1px solid var(--line);background:linear-gradient(155deg,#192943,#111c2e);border-radius:22px;padding:17px;box-shadow:0 16px 50px #0004}.title{font-weight:800;font-size:14px;margin:2px 0 14px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.field{margin-bottom:15px}label{display:block;font-size:12px;color:#c7d3e3;margin-bottom:7px}select,textarea{width:100%;border:1px solid var(--line);border-radius:12px;background:#0b1628;color:var(--txt);font:inherit;padding:12px;min-height:45px}select:focus,textarea:focus{outline:2px solid #8878ff66;border-color:var(--purple)}textarea{min-height:210px;resize:vertical;line-height:1.6}textarea::placeholder{color:#75869e}.hint{font-size:11px;color:var(--muted);line-height:1.5;margin-top:7px}.buttons{display:flex;gap:9px;margin-top:16px}.btn{border:0;border-radius:12px;padding:14px 13px;font-weight:800;font-size:14px;cursor:pointer}.make{flex:1;background:linear-gradient(115deg,#907bff,#5b9eff);color:white}.clear{background:#263750;color:#e4ebf5}.btn:disabled{opacity:.55}.status{font-size:12px;color:#c5d0df;min-height:20px;margin-top:13px;line-height:1.5}.result{display:none;margin-top:14px;border:1px solid #28695e;background:#102b2b;border-radius:15px;padding:14px}.result audio{width:100%;margin:10px 0}.download{display:block;text-align:center;text-decoration:none;background:var(--mint);color:#06231d;padding:12px;border-radius:10px;font-weight:850}.smallprint{color:var(--muted);font-size:11px;line-height:1.6;margin:14px 4px}.install{display:none;background:#26334e;color:white;border:1px solid #435477;border-radius:11px;padding:10px 13px;font-weight:700;margin-left:auto}
+@media(max-width:440px){.grid{gap:9px}.panel{padding:14px}.head h1{font-size:21px}.buttons{flex-direction:column}.clear{width:100%}}
+</style>
+</head>
+<body>
+<main>
+<header class="head"><div class="logo">♫</div><div><div class="kicker">AI VOICE STUDIO</div><h1>SuaraKita</h1></div><button id="install" class="install">Pasang</button></header>
+<p class="intro">Ubah tulisan menjadi suara bahasa Indonesia. Pilih karakter, gaya bicara, lalu simpan hasilnya sebagai MP3.</p>
+<section class="panel">
+<div class="title">Pengaturan suara</div>
+<div class="grid">
+ <div class="field"><label for="language">BAHASA</label><select id="language"><option value="id-ID">🇮🇩 Bahasa Indonesia</option></select></div>
+ <div class="field"><label for="gender">KARAKTER SUARA</label><select id="gender"><option value="male">Pria</option><option value="female" selected>Wanita</option></select></div>
+ <div class="field"><label for="voiceType">TIPE SUARA</label><select id="voiceType"></select></div>
+ <div class="field"><label for="vibe">EMOSI / VIBE</label><select id="vibe"><option>Ceria</option><option>Sedih</option><option>Puitis</option><option>Dramatis</option><option>Tenang</option><option>Semangat</option><option>Narator cerita</option></select></div>
+</div>
+<div class="field"><label for="narration">NARASI</label><textarea id="narration" placeholder="Masukkan narasi kamu di sini..."></textarea><div class="hint">Kolom ini tidak membatasi jumlah karakter. Untuk kestabilan layanan gratis, satu proses dibatasi 12.000 karakter.</div></div>
+<div class="buttons"><button class="btn make" id="generate">✦ Buat Audio MP3</button><button class="btn clear" id="clear">Hapus teks</button></div>
+<div class="status" id="status" role="status"></div>
+<div class="result" id="result"><b>Audio selesai dibuat</b><audio id="player" controls></audio><a class="download" id="download" download="suarakita.mp3">⬇ Simpan MP3 ke HP</a></div>
+</section>
+<p class="smallprint">Catatan: layanan suara memerlukan internet. Pilihan emosi mengubah kecepatan dan tinggi nada sebagai pendekatan, bukan ekspresi akting yang dijamin. Setelah menekan Simpan MP3, pilih Download jika browser menampilkan konfirmasi. File biasanya tersimpan di folder Downloads.</p>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+let audioUrl=null, installPrompt=null;
+function types(){const opts=$('gender').value==='male'?[['muda','Muda'],['dewasa','Dewasa'],['tenang','Tenang'],['tegas','Tegas']]:[['muda','Muda'],['dewasa','Dewasa'],['lembut','Lembut'],['elegan','Elegan']];$('voiceType').innerHTML=opts.map(x=>`<option value="${x[0]}">${x[1]}</option>`).join('')}
+$('gender').addEventListener('change',types);types();
+$('clear').onclick=()=>{$('narration').value='';$('narration').focus();$('status').textContent='Narasi dihapus.'};
+$('generate').onclick=async()=>{
+ const text=$('narration').value.trim();if(!text){$('status').textContent='Tulis narasi terlebih dahulu.';return}
+ const btn=$('generate');btn.disabled=true;btn.textContent='Sedang membuat suara...';$('status').textContent='Mohon tunggu. Waktu proses bergantung pada panjang narasi dan server gratis.';$('result').style.display='none';
+ try{
+  const res=await fetch('/api/tts',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text,gender:$('gender').value,voice_type:$('voiceType').value,vibe:$('vibe').value.toLowerCase()})});
+  if(!res.ok){let msg='Gagal membuat audio.';try{msg=(await res.json()).detail||msg}catch{}throw Error(msg)}
+  const blob=await res.blob();if(audioUrl)URL.revokeObjectURL(audioUrl);audioUrl=URL.createObjectURL(blob);
+  $('player').src=audioUrl;$('download').href=audioUrl;$('result').style.display='block';$('status').textContent='Berhasil! Dengarkan atau simpan MP3 ke penyimpanan HP.';
+ }catch(e){$('status').textContent=e.message+' Periksa internet atau coba lagi nanti.'}
+ finally{btn.disabled=false;btn.textContent='✦ Buat Audio MP3'}
+};
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e;$('install').style.display='block'});
+$('install').onclick=async()=>{if(installPrompt){installPrompt.prompt();await installPrompt.userChoice;installPrompt=null;$('install').style.display='none'}else{alert('Di Chrome: tekan menu ⋮ lalu pilih Tambahkan ke layar utama.')}};
+if('serviceWorker' in navigator && location.protocol==='https:'){navigator.serviceWorker.register('/sw.js').catch(()=>{})}
+</script>
+</body></html>
